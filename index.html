@@ -76,6 +76,8 @@ button.out{background:transparent;color:var(--tx);border:1px solid var(--tx)}
 .mr .ma{min-width:104px;text-align:right;font-weight:600;font-size:13px}
 textarea{width:100%;font:12px "IBM Plex Mono",ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--tx)}
 .empty{color:var(--mut);font-size:13px}
+.pg{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);margin-top:4px}
+button.sm:disabled{opacity:.4}
 .tabs{display:flex;gap:2px;background:var(--in);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 12px}
 .tabs button{flex:1;width:auto;margin:0;padding:7px 10px;font-size:13.5px;background:transparent;color:var(--mut);font-weight:600;border-radius:8px}
 .tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 0 0 1px var(--line)}
@@ -231,10 +233,11 @@ if(lastLeft!==Math.round(left)){lastLeft=Math.round(left);cnt($("lf"),left)}
 }
 $("welcome").innerHTML=f.length?"":welcomeHtml();alerts(f,ok);oilBanner(f);chart(ok,all);bw(ok);mon(f);rate(f);ents(f);xm(f);
 var h="";
-t.slice().reverse().forEach(function(x){
+var rv=t.slice().reverse(),PS=20,pages=Math.max(1,Math.ceil(rv.length/PS));if(HP>pages)HP=pages;
+rv.slice((HP-1)*PS,HP*PS).forEach(function(x){
 h+="<div class=row><div class='badge "+(x.ok?cls(x.avg):"")+"'>"+(x.ok?"":"~")+f1(x.avg)+"</div><div class=mid><div><b>"+f1(x.from)+"</b> to "+f1(x.to)+" km</div><div class=sub>"+f1(x.dist)+" km"+(x.res>0?" (+"+f1(x.res)+" km reserve not counted)":"")+", "+x.L.toFixed(2)+" L, Rs "+x.rs+" @ "+x.rt+", Rs "+(x.rs/x.dist).toFixed(1)+"/km"+(x.ok?"":", tank was not empty")+"</div></div></div>"});
-if(f.length){var q=f[f.length-1];h="<div class=row><div class=chip>"+ic("fuel")+"</div><div class=mid><div>Running since <b>"+f1(q.m)+"</b> km</div><div class=sub>Rs "+q.rs+" @ "+q.rt+"</div></div></div>"+h}
-$("list").innerHTML=h||"<div class=empty>No entries yet.</div>";
+if(f.length&&HP===1){var q=f[f.length-1];h="<div class=row><div class=chip>"+ic("fuel")+"</div><div class=mid><div>Running since <b>"+f1(q.m)+"</b> km</div><div class=sub>Rs "+q.rs+" @ "+q.rt+"</div></div></div>"+h}
+$("list").innerHTML=(h||"<div class=empty>No entries yet.</div>")+(pages>1?"<div class=pg><button class=sm onclick=hpage(-1)"+(HP<=1?" disabled":"")+">Newer</button><span class=sub>Page "+HP+" of "+pages+"</span><button class=sm onclick=hpage(1)"+(HP>=pages?" disabled":"")+">Older</button></div>":"");
 var s=S.service.slice().sort(function(a,b){return b.m-a.m}),sh="";
 s.forEach(function(x){sh+="<div class=row><div class=chip>"+ic("tool")+"</div><div class=mid><div>"+esc(x.n)+"</div><div class=sub>"+f1(x.m)+" km"+(x.d?", "+x.d:"")+"</div></div><button class=sm onclick='delSvc("+x.m+")'>"+ic("trash")+"</button></div>"});
 $("slist").innerHTML=sh;
@@ -297,6 +300,7 @@ $("dlnote").textContent=DL?"":"Export needs this page opened in a browser on cla
 function editFill(m){var x=S.fills.filter(function(y){return y.m===m})[0];if(!x)return;
 EDIT=m;$("m").value=x.m;$("rs").value=x.rs;$("rt").value=x.rt;$("dt").value=x.d||"";$("em").value=x.e!=null?x.e:"";$("pt").checked=!!x.p;
 $("add").innerHTML=ic("check")+"Update refuel";$("cancel").style.display="block";live();$("m").scrollIntoView({block:"center"})}
+var HP=1;function hpage(d){HP=Math.max(1,HP+d);render();$("list").scrollIntoView({block:"start"})}
 function delFill(m){S.fills=S.fills.filter(function(x){return x.m!==m});save();render()}
 function delSvc(m){S.service=S.service.filter(function(x){return x.m!==m});save();render()}
 function live(){var rs=parseFloat($("rs").value),rt=parseFloat($("rt").value);$("live").textContent=(rs>0&&rt>0)?"= "+(rs/rt).toFixed(3)+" litres of petrol":""}
@@ -356,7 +360,7 @@ if(!(ow>0)||ow>oi)ow=Math.round(oi*0.9);
 B.list.forEach(function(b){if(b.id===B.act)b.name=n});
 S.set.details=$("pd").value.trim();S.set.oilInt=oi;S.set.oilWarn=ow;S.set.low=lo;S.set.est=es;
 saveB();save();fillSet();render();toast("Settings saved.")}
-function swap(){EDIT=null;lastLeft=null;$("cancel").style.display="none";$("add").innerHTML=ic("plus")+"Save refuel";fillSet();render()}
+function swap(){EDIT=null;HP=1;lastLeft=null;$("cancel").style.display="none";$("add").innerHTML=ic("plus")+"Save refuel";fillSet();render()}
 function switchBike(id){B.act=id;saveB();loadBike();swap();toast("Switched bike.")}
 function addBike(){var n=$("nb").value.trim();if(!n){toast("Enter a name for the new bike.");return}
 var id="b"+Date.now();B.list.push({id:id,name:n});B.act=id;saveB();loadBike();save();$("nb").value="";swap();toast("Bike added. Set it up, then log a refuel.")}
@@ -374,13 +378,17 @@ if(!o||!o.B||!o.B.list||!o.B.list.length||!o.data){toast("That text is not a val
 B=o.B;if(!B.list.some(function(b){return b.id===B.act}))B.act=B.list[0].id;
 B.list.forEach(function(b){try{localStorage.setItem(bkey(b.id),JSON.stringify(o.data[b.id]||{}))}catch(e){}});
 saveB();loadBike();$("cur").value=S.cur;$("bk").value="";swap();toast("Backup restored.")}
+function pre(){var f=S.fills.slice().sort(function(a,b){return b.m-a.m}),l=f.length?f[0].m:0,c=parseFloat(S.cur);if(!isNaN(c)&&c>l)l=c;return l>=1000?String(Math.floor(l/1000)):""}
+["m","em","cur","sm"].forEach(function(id){var e=$(id);
+e.addEventListener("focus",function(){if(e.value===""&&pre()){e.value=pre();setTimeout(function(){try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}},0)}});
+e.addEventListener("blur",function(){if(e.value===pre())e.value=""})});
 $("rs").oninput=live;$("rt").oninput=live;
 $("add").onclick=function(){
 var m=parseFloat($("m").value),rs=parseFloat($("rs").value),rt=parseFloat($("rt").value);
 if(isNaN(m)||isNaN(rs)||isNaN(rt)||rt<=0)return;
 var e=parseFloat($("em").value);if(EDIT!==null){S.fills=S.fills.filter(function(x){return x.m!==EDIT})}EDIT=null;$("add").innerHTML=ic("plus")+"Save refuel";$("cancel").style.display="none";S.fills.push({m:m,e:(isNaN(e)||e>m||e<=0)?null:e,rs:rs,rt:rt,d:$("dt").value,p:$("pt").checked});
 S.cur="";$("cur").value="";$("m").value=$("rs").value=$("rt").value=$("em").value="";$("dt").valueAsDate=new Date();$("pt").checked=false;live();
-save();render();window.scrollTo(0,0);
+HP=1;save();render();window.scrollTo(0,0);
 };
 $("sadd").onclick=function(){
 var m=parseFloat($("sm").value),n=$("sn").value.trim();
