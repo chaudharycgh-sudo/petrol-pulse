@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petrol Pulse</title>
+<meta name="claude:search" content="Petrol Pulse is a motorcycle fuel and mileage tracker built for any motorcycle, originally a Honda CD 70. Log each refuel, see km per litre per tank, remaining range, cost per km, monthly spend, petrol rate trend, oil change alerts and a service log. Exports a monthly PDF report and an urgent low mileage PDF. Similar to a fuel diary or mileage log app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#ece8df;--card:#f8f6f0;--tx:#17181a;--mut:#6a665c;--line:#d9d3c4;--in:#ebe6da;--ac:#f2b600;--hero:#1b1d21;--good:#2b7a4b;--mid:#b26a00;--bad:#c23b22;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101113;--card:#18191c;--tx:#efece3;--mut:#9a968b;--line:#2a2c30;--in:#202225;--ac:#f5c20a;--hero:#222428;--good:#5fbf85;--mid:#e5a23a;--bad:#ee6a55;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101113;--card:#18191c;--tx:#efece3;--mut:#9a968b;--line:#2a2c30;--in:#202225;--ac:#f5c20a;--hero:#222428;--good:#5fbf85;--mid:#e5a23a;--bad:#ee6a55;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:8px 16px 48px}
+b,.badge,.ma,.tile b,.gn b,.kv b{font-variant-numeric:tabular-nums}
+.badge,.ma,.tile b,.gn b,.kv b{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 20px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--hero);color:var(--ac);display:grid;place-items:center}
+.logo .ic{width:26px;height:26px}
+h1{font-size:20px;margin:0;line-height:1.2;font-weight:700}
+.sub{font-size:12.5px;color:var(--mut)}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:15px;font-weight:600}
+.hd i{display:grid;place-items:center;color:var(--mut)}.hd .ic{width:16px;height:16px}
+.hero{background:var(--hero);color:#efece3;border-color:transparent}
+.hlab{font-size:13px;color:#a8a396;margin-bottom:6px}
+.gw{position:relative;max-width:300px;margin:0 auto}
+.gw svg{width:100%;display:block}
+.gt,.gp{fill:none;stroke-width:12}
+.gt{stroke:#34363b}.gp{stroke:var(--ac);transition:stroke-dasharray .6s}
+.tk line{stroke:#6b6d72;stroke-width:1.5}
+.gn{position:absolute;left:0;right:0;bottom:0;text-align:center}
+.gn b{font-size:38px;line-height:1;font-weight:600}.gn span{display:block;font-size:12px;color:#a8a396;margin-top:2px}
+.kv{margin-top:16px}.kv div{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-top:1px solid #34363b}
+.kv span{color:#a8a396;font-size:13.5px}.kv b{font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 4px;font-weight:500}
+input[type=number],input[type=text],input[type=date],select{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--tx);min-height:46px}
+input:focus,select:focus{outline:2px solid var(--tx);outline-offset:-1px;background:var(--card)}
+button{font:inherit;border:0;border-radius:10px;padding:13px;background:var(--ac);color:#17181a;font-weight:600;width:100%;margin-top:12px;display:flex;gap:8px;align-items:center;justify-content:center}
+button:active{opacity:.85}
+button.sm{width:auto;padding:8px 10px;margin:0;background:transparent;color:var(--mut);border:1px solid var(--line);font-weight:500}
+button.sm:hover{color:var(--tx)}
+button.out{background:transparent;color:var(--tx);border:1px solid var(--tx)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px}
+.chk input{width:20px;height:20px;accent-color:var(--tx)}.chk label{margin:0;font-size:14px;color:var(--tx)}
+.live{font-size:13px;color:var(--mut);margin-top:10px;min-height:18px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}.row .mid{flex:1;min-width:0}
+.badge{min-width:60px;text-align:center;padding:7px 0;border-radius:8px;font-weight:600;font-size:15px;border:1px solid var(--line)}
+.badge.g{color:var(--good);border-color:var(--good)}.badge.m{color:var(--mid);border-color:var(--mid)}.badge.b{color:var(--bad);border-color:var(--bad)}
+.chip{width:36px;display:grid;place-items:center;color:var(--mut)}
+.al{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;margin-bottom:16px;border:1px solid;background:var(--card)}
+.al.bad{border-color:var(--bad)}.al.warn{border-color:var(--mid)}
+.al .ai{color:var(--bad)}.al.warn .ai{color:var(--mid)}.al .am{flex:1}.al .am b{display:block}.al .am span{font-size:13px;color:var(--mut)}
+.al button{width:auto;margin:0;padding:9px 12px;font-size:13px}
+.oil .msg{margin:0 0 12px;font-weight:600}
+.track{position:relative;height:10px;background:var(--in);border-radius:5px;border:1px solid var(--line)}
+.track i{display:block;height:100%;border-radius:4px;transition:width .6s}
+.track u{position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:var(--mut)}
+.oil.g i{background:var(--good)}.oil.m i{background:var(--mid)}.oil.b i{background:var(--bad)}
+.oil.m{border-color:var(--mid)}.oil.b{border-color:var(--bad)}
+.chart svg:not(.ic){width:100%;height:auto;display:block}
+.chart text{fill:var(--mut);font-size:11px;text-anchor:middle}.chart text.v{fill:var(--tx);font-weight:600}
+.chart .gd{fill:var(--good)}.chart .md{fill:var(--mid)}.chart .bd{fill:var(--bad)}
+.chart .avl{stroke:var(--mut);stroke-dasharray:4 4;stroke-width:1}
+.chart .ln{fill:none;stroke:var(--tx);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.chart .dt{fill:var(--tx)}
+.tile{border:1px solid var(--line);border-radius:10px;padding:14px}.tile b{display:block;font-size:22px;margin:4px 0;font-weight:600}.tile b.g{color:var(--good)}.tile b.b{color:var(--bad)}
+.tile .sub{display:flex;gap:6px;align-items:center}
+.mr{display:flex;align-items:center;gap:10px;padding:8px 0}.mr .ml{width:64px;font-weight:600;font-size:13px}
+.mr .mb{flex:1;height:8px;background:var(--in);border-radius:4px}.mr .mb i{display:block;height:100%;border-radius:4px;background:var(--tx)}
+.mr .ma{min-width:104px;text-align:right;font-weight:600;font-size:13px}
+textarea{width:100%;font:12px "IBM Plex Mono",ui-monospace,Menlo,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--in);color:var(--tx)}
+.empty{color:var(--mut);font-size:13px}
+.pg{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);margin-top:4px}
+button.sm:disabled{opacity:.4}
+.tabs{display:flex;gap:2px;background:var(--in);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 12px}
+.tabs button{flex:1;width:auto;margin:0;padding:7px 10px;font-size:13.5px;background:transparent;color:var(--mut);font-weight:600;border-radius:8px}
+.tabs button.on{background:var(--card);color:var(--tx);box-shadow:0 0 0 1px var(--line)}
+button.danger{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<div class="tabs"><button id="t1" class="on" onclick="tab(1)">Dashboard</button><button id="t2" onclick="tab(2)">Settings</button></div>
+
+<div id="pg1">
+<div class="card hero" id="hero"></div>
+<div id="welcome"></div>
+<div id="alerts"></div>
+<div id="oil"></div>
+<div class="card">
+<div class="hd"><i id="i1"></i>Log a refuel</div>
+<div class="g2">
+<div><label>Odometer (km)</label><input id="m" type="number" step="0.1" inputmode="decimal" placeholder="18,925"></div>
+<div><label>Date</label><input id="dt" type="date"></div>
+<div><label>Amount (Rs)</label><input id="rs" type="number" inputmode="decimal" placeholder="500"></div>
+<div><label>Rate (Rs/L)</label><input id="rt" type="number" step="0.1" inputmode="decimal" placeholder="302"></div>
+</div>
+<div style="margin-top:10px"><label>Fuel ran out at (km). Fill only if you rode on reserve</label><input id="em" type="number" step="0.1" inputmode="decimal" placeholder="936"></div>
+<div class="live" id="live"></div>
+<div class="chk"><input id="pt" type="checkbox"><label for="pt">The previous tank was not fully empty</label></div>
+<button id="add"></button>
+<button id="cancel" class="sm" style="display:none;width:100%;margin-top:8px;padding:12px">Cancel edit</button>
+</div>
+<div class="card">
+<div class="hd"><i id="i2"></i>Current odometer</div>
+<input id="cur" type="number" step="0.1" inputmode="decimal" placeholder="Type your odometer to see the range left">
+</div>
+<div class="card chart"><div class="hd"><i id="i4"></i>Mileage per tank (km/L)</div><div id="chart"></div></div>
+<div class="card"><div class="hd"><i id="i5"></i>Best and worst tank</div><div id="bw"></div></div>
+<div class="card"><div class="hd"><i id="i6"></i>Monthly fuel spend</div><div id="mon"></div></div>
+<div class="card chart"><div class="hd"><i id="i7"></i>Petrol rate (Rs/L)</div><div id="rate"></div></div>
+<div class="card"><div class="hd"><i id="i8"></i>Tank history</div><div id="list"></div></div>
+<div class="card">
+<div class="hd"><i id="i10"></i>Service log</div>
+<div class="g2">
+<div><label>Odometer</label><input id="sm" type="number" step="0.1" inputmode="decimal"></div>
+<div><label>Work done</label><input id="sn" type="text" placeholder="Engine oil, tuning"></div>
+</div>
+<button id="sadd"></button>
+<div id="slist" style="margin-top:8px"></div>
+</div>
+</div>
+
+<div id="pg2" style="display:none">
+<div class="card">
+<div class="hd"><i id="i11"></i>My bikes</div>
+<label>Active bike</label><select id="bsel" onchange="switchBike(this.value)"></select>
+<div class="g2" style="margin-top:12px">
+<div><label>Bike name</label><input id="pn" type="text" placeholder="Honda CD 70"></div>
+<div><label>Details (year, colour)</label><input id="pd" type="text" placeholder="2010"></div>
+</div>
+<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><label>Add another bike</label>
+<div class="g2"><input id="nb" type="text" placeholder="New bike name"><button class="out" style="margin:0" onclick="addBike()">Add bike</button></div></div>
+</div>
+<div class="card">
+<div class="hd"><i id="i12"></i>Alerts and estimates</div>
+<div class="g2">
+<div><label>Oil change every (km)</label><input id="so" type="number" inputmode="numeric"></div>
+<div><label>Warn after (km)</label><input id="sw" type="number" inputmode="numeric"></div>
+<div><label>Low mileage alert (km/L)</label><input id="sl" type="number" inputmode="decimal"></div>
+<div><label>Starting mileage guess (km/L)</label><input id="se" type="number" inputmode="decimal"></div>
+</div>
+<div class="sub" style="margin-top:8px">The starting guess is used for the range until you have 3 full tanks.</div>
+<button onclick="saveSet()">Save bike and alert settings</button>
+</div>
+<div class="card">
+<div class="hd"><i id="i3"></i>Reports</div>
+<div class="sub" style="margin-bottom:10px">Export a PDF and attach it in your Claude chat for analysis.</div>
+<label>Period</label><select id="xm"></select>
+<button id="bm" onclick="exp('month')"></button>
+<button id="bu" class="out" onclick="exp('urgent')"></button>
+<div class="sub" id="dlnote" style="margin-top:8px"></div>
+</div>
+<div class="card"><div class="hd"><i id="i9"></i>Edit entries</div><div id="ents"></div></div>
+<div class="card">
+<div class="hd"><i id="i13"></i>Data and reset</div>
+<div class="sub">Data is stored only in this browser. Export a PDF first if you want a copy.</div>
+<label style="margin-top:14px">Backup and restore</label>
+<textarea id="bk" rows="4" placeholder="Tap Show backup and copy the text. To restore, paste a backup here and tap Restore."></textarea>
+<div class="g2"><button class="out" onclick="showBackup()">Show backup</button><button class="out" onclick="restoreBackup()">Restore</button></div>
+<button class="danger" onclick="arm(this,resetBike)">Clear data for this bike</button>
+<button class="danger" id="delb" onclick="arm(this,deleteBike)">Delete this bike</button>
+<button class="danger" onclick="arm(this,factoryReset)">Reset everything (for a new owner)</button>
+</div>
+</div>
+</main>
+<div id="toast"></div>
+<script>
+var KEY="cd70fuel1",EDIT=null,DL=null,lastLeft=null;
+var S={fills:[],service:[],cur:""};
+var I={fuel:"M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 8h4",
+bike:"M5 19a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19 19a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 17.5l-2.5-5 3-3.5h4.5l2.5 3M8 8.5h3.5",
+pin:"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+file:"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8",
+trend:"M23 6l-9.5 9.5-5-5L1 18M17 6h6v6",award:"M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM8.21 13.89L7 23l5-3 5 3-1.21-9.12",
+cal:"M3 4h18v18H3zM16 2v4M8 2v4M3 10h18",money:"M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6",
+list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",edit:"M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z",
+tool:"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
+drop:"M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z",trash:"M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+down:"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3",warn:"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01",
+ok:"M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3",plus:"M12 5v14M5 12h14",gauge:"M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0",
+slow:"M23 18l-9.5-9.5-5 5L1 6M17 18h6v-6",check:"M20 6L9 17l-5-5"};
+function ic(n){return "<svg class=ic viewBox='0 0 24 24'><path d='"+I[n]+"'/></svg>"}
+var B={list:[],act:""};
+var DEF={details:"",oilInt:1000,oilWarn:900,low:30,est:35};
+function bkey(id){return id==="b1"?"cd70fuel1":"pp_b_"+id}
+function saveB(){try{localStorage.setItem("pp_bikes",JSON.stringify(B))}catch(e){}}
+function save(){try{localStorage.setItem(bkey(B.act),JSON.stringify(S))}catch(e){}}
+function fix(){S.fills=S.fills||[];S.service=S.service||[];S.cur=S.cur||"";S.set=Object.assign({},DEF,S.set||{})}
+function loadBike(){var r=null;try{r=localStorage.getItem(bkey(B.act))}catch(e){}
+S=r?JSON.parse(r):{fills:[],service:[],cur:""};fix()}
+function load(){var r=null,old=null,mig=false;try{r=localStorage.getItem("pp_bikes");old=localStorage.getItem("cd70fuel1")}catch(e){}
+if(r){B=JSON.parse(r)}
+if(!B.list.length){B={list:[{id:"b1",name:old?"Honda CD 70":"My bike"}],act:"b1"};mig=!!old;saveB()}
+loadBike();if(mig){S.set.details="2010";save()}}
+function bikeStr(){var n=(B.list.filter(function(x){return x.id===B.act})[0]||{}).name||"My bike";return n+(S.set.details?", "+S.set.details:"")}
+function $(i){return document.getElementById(i)}
+function f1(x){return (Math.round(x*10)/10).toLocaleString("en-US")}
+function rup(x){return "Rs "+Math.round(x).toLocaleString("en-US")}
+function cls(a){return a>=42?"g":a>=33?"m":"b"}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sum(a,k){return a.reduce(function(s,x){return s+x[k]},0)}
+function toast(t){var e=$("toast");e.textContent=t;e.className="on";clearTimeout(toast.t);toast.t=setTimeout(function(){e.className=""},3500)}
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function mlab(k){return k?MN[parseInt(k.slice(5,7),10)-1]+" "+k.slice(0,4):"No date"}
+function calc(){
+var f=S.fills.slice().sort(function(a,b){return a.m-b.m}),t=[];
+for(var i=0;i<f.length-1;i++){var e=(f[i+1].e!=null&&!isNaN(f[i+1].e))?f[i+1].e:f[i+1].m,L=f[i].rs/f[i].rt,dist=e-f[i].m;
+t.push({from:f[i].m,to:e,res:f[i+1].m-e,dist:dist,L:L,avg:dist/L,ok:!f[i+1].p,rs:f[i].rs,rt:f[i].rt,d:f[i].d||""})}
+return{f:f,t:t};
+}
+function cnt(el,to){var t0=null;function s(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/700);el.textContent=f1(to*p*(2-p));if(p<1)requestAnimationFrame(s)}requestAnimationFrame(s)}
+function render(){
+var c=calc(),f=c.f,t=c.t,ok=t.filter(function(x){return x.ok});
+var l3=ok.slice(-3),est=l3.length?sum(l3,"avg")/l3.length:S.set.est;
+var all=ok.length?sum(ok,"dist")/sum(ok,"L"):0,rpk=ok.length?sum(ok,"rs")/sum(ok,"dist"):0,hero=$("hero");
+if(!f.length){hero.innerHTML="<div class=hlab>Get started</div><div>Log your first refuel below.</div>"}
+else{
+var l=f[f.length-1],L=l.rs/l.rt,range=L*est*0.9,alert=l.m+range,cur=parseFloat(S.cur),has=!isNaN(cur),used=has?Math.max(0,cur-l.m):0;
+var left=Math.max(0,range-used),frac=Math.min(1,left/range);
+var arc="M20 100A80 80 0 0 1 180 100",tk="";
+for(var i=0;i<=10;i++){var a=Math.PI*(1-i/10);tk+="<line x1='"+(100+90*Math.cos(a)).toFixed(1)+"' y1='"+(100-90*Math.sin(a)).toFixed(1)+"' x2='"+(100+97*Math.cos(a)).toFixed(1)+"' y2='"+(100-97*Math.sin(a)).toFixed(1)+"'/>"}
+hero.innerHTML="<div class=hlab>"+esc(bikeStr())+" | current tank</div><div class=gw><svg viewBox='0 0 200 108'><g class=tk>"+tk+"</g><path class=gt d='"+arc+"' pathLength=100 /><path class=gp d='"+arc+"' pathLength=100 stroke-dasharray='"+(frac*100).toFixed(1)+" 100' /></svg><div class=gn><b id=lf>"+f1(left)+"</b><span>km left</span></div></div><div class=kv><div><span>Alert odometer</span><b>"+f1(alert)+"</b></div><div><span>Expected mileage</span><b>"+f1(est)+" km/L</b></div><div><span>Fuel in tank</span><b>"+L.toFixed(2)+" L</b></div><div><span>Overall mileage</span><b>"+(all?f1(all):"-")+" km/L</b></div><div><span>Cost per km</span><b>"+(rpk?"Rs "+rpk.toFixed(1):"-")+"</b></div></div>";
+if(lastLeft!==Math.round(left)){lastLeft=Math.round(left);cnt($("lf"),left)}
+}
+$("welcome").innerHTML=f.length?"":welcomeHtml();alerts(f,ok);oilBanner(f);chart(ok,all);bw(ok);mon(f);rate(f);ents(f);xm(f);
+var h="";
+var rv=t.slice().reverse(),PS=20,pages=Math.max(1,Math.ceil(rv.length/PS));if(HP>pages)HP=pages;
+rv.slice((HP-1)*PS,HP*PS).forEach(function(x){
+h+="<div class=row><div class='badge "+(x.ok?cls(x.avg):"")+"'>"+(x.ok?"":"~")+f1(x.avg)+"</div><div class=mid><div><b>"+f1(x.from)+"</b> to "+f1(x.to)+" km</div><div class=sub>"+f1(x.dist)+" km"+(x.res>0?" (+"+f1(x.res)+" km reserve not counted)":"")+", "+x.L.toFixed(2)+" L, Rs "+x.rs+" @ "+x.rt+", Rs "+(x.rs/x.dist).toFixed(1)+"/km"+(x.ok?"":", tank was not empty")+"</div></div></div>"});
+if(f.length&&HP===1){var q=f[f.length-1];h="<div class=row><div class=chip>"+ic("fuel")+"</div><div class=mid><div>Running since <b>"+f1(q.m)+"</b> km</div><div class=sub>Rs "+q.rs+" @ "+q.rt+"</div></div></div>"+h}
+$("list").innerHTML=(h||"<div class=empty>No entries yet.</div>")+(pages>1?"<div class=pg><button class=sm onclick=hpage(-1)"+(HP<=1?" disabled":"")+">Newer</button><span class=sub>Page "+HP+" of "+pages+"</span><button class=sm onclick=hpage(1)"+(HP>=pages?" disabled":"")+">Older</button></div>":"");
+var s=S.service.slice().sort(function(a,b){return b.m-a.m}),sh="";
+s.forEach(function(x){sh+="<div class=row><div class=chip>"+ic("tool")+"</div><div class=mid><div>"+esc(x.n)+"</div><div class=sub>"+f1(x.m)+" km"+(x.d?", "+x.d:"")+"</div></div><button class=sm onclick='delSvc("+x.m+")'>"+ic("trash")+"</button></div>"});
+$("slist").innerHTML=sh;
+}
+function alerts(f,ok){var h="",last=ok[ok.length-1],today=new Date(),dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+if(last&&last.avg<S.set.low)h+="<div class='al bad'><div class=ai>"+ic("warn")+"</div><div class=am><b>Urgent: only "+f1(last.avg)+" km/L</b><span>Below "+S.set.low+" km/L. Export the urgent PDF and send it to Claude.</span></div>"+(DL?"<button onclick=exp('urgent')>"+ic("down")+"PDF</button>":"")+"</div>";
+if(today.getDate()>=dim-2)h+="<div class='al warn'><div class=ai>"+ic("cal")+"</div><div class=am><b>Month end is near</b><span>Export this month's report and send it to Claude.</span></div>"+(DL?"<button onclick=exp('month')>"+ic("down")+"PDF</button>":"")+"</div>";
+$("alerts").innerHTML=h}
+function oilBanner(f){var el=$("oil");
+var o=S.service.filter(function(x){return /oil/i.test(x.n)}).sort(function(a,b){return b.m-a.m})[0];
+if(!o){el.innerHTML="";return}
+var oi=S.set.oilInt,ow=Math.min(S.set.oilWarn,oi),last=f.length?f[f.length-1].m:o.m,cur=parseFloat(S.cur),now=isNaN(cur)?last:Math.max(cur,last),used=Math.max(0,now-o.m),c,msg;
+if(used>=oi){c="b";msg="Oil change overdue by "+f1(used-oi)+" km."}
+else if(used>=ow){c="m";msg="Oil change soon. Only "+f1(oi-used)+" km left."}
+else{c="g";msg="Oil is fine. Alert in "+f1(ow-used)+" km."}
+el.innerHTML="<div class='card oil "+c+"'><div class=hd><i>"+ic("drop")+"</i>Engine oil <span class=sub style='margin-left:auto'>"+f1(Math.min(used,oi))+" / "+f1(oi)+" km</span></div><div class=msg>"+msg+"</div><div class=track><i style='width:"+Math.min(100,used/oi*100)+"%'></i><u style='left:"+(ow/oi*100)+"%'></u></div><div class=sub style='margin-top:8px'>Last changed at "+f1(o.m)+" km</div></div>";
+}
+function welcomeHtml(){return "<div class=card><div class=hd><i>"+ic("bike")+"</i>Welcome to Petrol Pulse</div><div class=sub style='font-size:14px'>Name your bike in Settings, then log your first refuel. After your second refuel you will see the mileage of each tank.</div><button class=out onclick='tab(2)'>"+ic("gauge")+"Open settings</button></div>"}
+function chart(ok,all){var d=ok.slice(-8),el=$("chart");
+if(d.length<2){el.innerHTML="<div class=empty>Needs at least 2 full tanks.</div>";return}
+var W=320,H=190,mx=Math.max.apply(null,d.map(function(x){return x.avg}).concat([all]))*1.15,n=d.length,bw=W/n,s="<svg viewBox='0 0 "+W+" "+H+"'>";
+function Y(v){return 16+(H-38)*(1-v/mx)}
+d.forEach(function(x,i){var y=Y(x.avg),cx=i*bw+bw/2,k=x.avg>=42?"gd":x.avg>=33?"md":"bd";
+s+="<rect class="+k+" x='"+(cx-bw*0.3)+"' y='"+y+"' width='"+(bw*0.6)+"' height='"+(H-22-y)+"' rx='6'/><text class=v x='"+cx+"' y='"+(y-4)+"'>"+Math.round(x.avg)+"</text><text x='"+cx+"' y='"+(H-8)+"'>"+String(Math.round(x.to)).slice(-3)+"</text>"});
+if(all){var ya=Y(all);s+="<line class=avl x1=0 x2='"+W+"' y1='"+ya+"' y2='"+ya+"'/>"}
+el.innerHTML=s+"</svg><div class=sub>Dotted line is your overall average ("+f1(all)+" km/L). Labels are the last 3 digits of the odometer.</div>";
+}
+function bw(ok){var el=$("bw");
+if(ok.length<2){el.innerHTML="<div class=empty>Needs at least 2 full tanks.</div>";return}
+var b=ok[0],w=ok[0];ok.forEach(function(x){if(x.avg>b.avg)b=x;if(x.avg<w.avg)w=x});
+function T(t,x,c,i){return "<div class=tile><span class=sub>"+ic(i)+t+"</span><b class="+c+">"+f1(x.avg)+" km/L</b><span class=sub>"+f1(x.from)+" to "+f1(x.to)+" km</span></div>"}
+el.innerHTML="<div class=g2>"+T("Best tank",b,"g","award")+T("Worst tank",w,"b","slow")+"</div>"}
+function mon(f){var el=$("mon"),m={},tot=0;
+f.forEach(function(x){var k=x.d?x.d.slice(0,7):"zz";if(!m[k])m[k]={rs:0,L:0,n:0};m[k].rs+=x.rs;m[k].L+=x.rs/x.rt;m[k].n++;tot+=x.rs});
+var keys=Object.keys(m).filter(function(k){return k!=="zz"}).sort().reverse();if(m.zz)keys.push("zz");
+if(!keys.length){el.innerHTML="<div class=empty>No entries yet.</div>";return}
+var mx=Math.max.apply(null,keys.map(function(k){return m[k].rs})),h="";
+keys.forEach(function(k){var o=m[k],lb=k==="zz"?"No date":MN[parseInt(k.slice(5,7),10)-1]+" "+k.slice(2,4);
+h+="<div class=mr><div class=ml>"+lb+"</div><div class=mb><i style=width:"+Math.round(o.rs/mx*100)+"%></i></div><div class=ma>"+rup(o.rs)+"<div class=sub>"+o.n+" refuels, "+o.L.toFixed(1)+" L</div></div></div>"});
+if(m.zz)h+="<div class=sub style=margin-top:6px>Edit the undated entries and add a date so they land in the right month.</div>";
+el.innerHTML=h+"<div class=row><div class=mid><b>Total spent</b></div><b>"+rup(tot)+"</b></div>"}
+function rate(f){var el=$("rate"),d=f.slice(-12);
+if(d.length<2){el.innerHTML="<div class=empty>Needs at least 2 entries.</div>";return}
+var W=320,H=180,n=d.length,v=d.map(function(x){return x.rt}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v);
+function X(i){return 16+(W-32)*i/(n-1)}
+function Y(a){return mx===mn?60:34+(H-60)*(1-(a-mn)/(mx-mn))}
+var s="<svg viewBox='0 0 "+W+" "+H+"'><defs><linearGradient id=lg x1=0 x2=1><stop offset=0 stop-color='#ff8a00'/><stop offset=1 stop-color='#e5195f'/></linearGradient></defs><polyline class=ln points='"+d.map(function(x,i){return X(i).toFixed(1)+","+Y(x.rt).toFixed(1)}).join(" ")+"'/>";
+d.forEach(function(x,i){var y=Y(x.rt);s+="<circle class=dt cx='"+X(i).toFixed(1)+"' cy='"+y.toFixed(1)+"' r='3.5'/><text class=v x='"+X(i).toFixed(1)+"' y='"+(y-9).toFixed(1)+"'>"+Math.round(x.rt)+"</text>"});
+var chg=Math.round((v[n-1]-v[0])*10)/10;
+el.innerHTML=s+"</svg><div class=sub>Highest Rs "+mx+", lowest Rs "+mn+". Change over this period: "+(chg>0?"+":"")+chg+" Rs/L ("+(chg>0?"more expensive":chg<0?"cheaper":"flat")+").</div>"}
+function ents(f){var h="";f.slice().reverse().forEach(function(x){
+h+="<div class=row><div class=mid><div><b>"+f1(x.m)+"</b> km, "+rup(x.rs)+" @ "+x.rt+"</div><div class=sub>"+(x.d||"No date")+(x.e!=null?", fuel ran out at "+f1(x.e):"")+(x.p?", tank not empty":"")+"</div></div><button class=sm onclick='editFill("+x.m+")'>"+ic("edit")+"</button><button class=sm onclick='delFill("+x.m+")'>"+ic("trash")+"</button></div>"});
+$("ents").innerHTML=h||"<div class=empty>No entries yet.</div>"}
+function xm(f){var k={},o="";f.forEach(function(x){if(x.d)k[x.d.slice(0,7)]=1});
+var keys=Object.keys(k).sort().reverse(),cur=$("xm").value;
+keys.forEach(function(q){o+="<option value="+q+">"+mlab(q)+"</option>"});
+$("xm").innerHTML=o+"<option value=all>All time</option>";
+$("xm").value=cur&&$("xm").querySelector("option[value='"+cur+"']")?cur:(keys[0]||"all");
+$("dlnote").textContent=DL?"":"Export needs this page opened in a browser on claude.ai."}
+function editFill(m){var x=S.fills.filter(function(y){return y.m===m})[0];if(!x)return;
+EDIT=m;$("m").value=x.m;$("rs").value=x.rs;$("rt").value=x.rt;$("dt").value=x.d||"";$("em").value=x.e!=null?x.e:"";$("pt").checked=!!x.p;
+$("add").innerHTML=ic("check")+"Update refuel";$("cancel").style.display="block";live();$("m").scrollIntoView({block:"center"})}
+var HP=1;function hpage(d){HP=Math.max(1,HP+d);render();$("list").scrollIntoView({block:"start"})}
+function delFill(m){S.fills=S.fills.filter(function(x){return x.m!==m});save();render()}
+function delSvc(m){S.service=S.service.filter(function(x){return x.m!==m});save();render()}
+function live(){var rs=parseFloat($("rs").value),rt=parseFloat($("rt").value);$("live").textContent=(rs>0&&rt>0)?"= "+(rs/rt).toFixed(3)+" litres of petrol":""}
+function exp(kind){
+if(!DL){toast("Export is not available in this view.");return}
+var d=pdf(kind);if(!d){toast("The PDF engine is still loading. Try again.");return}
+var ms=$("xm").value,nm=kind==="urgent"?"petrol-pulse-URGENT-"+new Date().toISOString().slice(0,10)+".pdf":"petrol-pulse-report-"+ms+".pdf";
+DL.save({filename:nm,data:d.output("blob")}).then(function(){toast("Saved. Attach it in your Claude chat.")}).catch(function(e){if(!e||e.code!=="declined")toast("Could not save the file.")})}
+function pdf(kind){
+var J=window.jspdf;if(!J)return null;
+var BS=bikeStr(),U=kind==="urgent",d=new J.jsPDF({unit:"mm",format:"a4"}),W=210,c=calc(),ms=$("xm").value,C=U?[194,59,34]:[28,30,34],DK=[20,22,30],MU=[110,115,128],y;
+function T(s,x,y,z,b,col){d.setFont("helvetica",b?"bold":"normal");d.setFontSize(z);d.setTextColor.apply(d,col||DK);d.text(String(s),x,y)}
+function B(x,y,w,h,col,r){d.setFillColor.apply(d,col);d.roundedRect(x,y,w,h,r==null?3:r,r==null?3:r,"F")}
+function inM(k){return ms==="all"||k===ms}
+var tk=U?c.t.slice(-6):c.t.filter(function(x){return inM(x.d?x.d.slice(0,7):"")});
+var ok=tk.filter(function(x){return x.ok}),dist=sum(ok,"dist"),L=sum(ok,"L"),avg=L?dist/L:0;
+var fl=U?c.f:c.f.filter(function(x){return inM(x.d?x.d.slice(0,7):"")}),spent=sum(fl,"rs"),lit=fl.reduce(function(s,x){return s+x.rs/x.rt},0);
+B(0,0,W,40,C,0);T("PETROL PULSE",14,13,10,1,[255,255,255]);
+T(U?"URGENT: LOW MILEAGE ALERT":"Monthly Fuel Report",14,25,21,1,[255,255,255]);
+T(U?""+BS+" | Generated "+new Date().toISOString().slice(0,10):""+BS+" | "+(ms==="all"?"All time":mlab(ms)),14,33,10,0,[255,235,225]);
+y=50;
+if(U){var last=ok[ok.length-1],best=Math.max.apply(null,c.t.filter(function(x){return x.ok}).map(function(x){return x.avg}).concat([0]));
+B(14,y,182,24,[253,236,238]);T("Latest full tank: "+(last?f1(last.avg):"-")+" km/L (alert threshold "+S.set.low+" km/L)",19,y+9,12,1,C);
+T("Best ever tank: "+f1(best)+" km/L. Average over last 6 tanks: "+f1(avg)+" km/L.",19,y+18,10,0,DK);y+=32}
+else{var bx=[["Total spent",rup(spent)],["Fuel bought",lit.toFixed(1)+" L"],["Distance",f1(dist)+" km"],["Average",f1(avg)+" km/L"]];
+bx.forEach(function(q,i){var x=14+i*46.5;B(x,y,43.5,22,[246,243,239]);T(q[0],x+4,y+7,8,0,MU);T(q[1],x+4,y+16,13,1)});y+=30;
+var b=ok[0],w=ok[0];ok.forEach(function(x){if(x.avg>b.avg)b=x;if(x.avg<w.avg)w=x});
+var b2=[["Cost per km",dist?"Rs "+(sum(ok,"rs")/dist).toFixed(1):"-"],["Tanks",String(tk.length)],["Best tank",b?f1(b.avg)+" km/L":"-"],["Worst tank",w?f1(w.avg)+" km/L":"-"]];
+b2.forEach(function(q,i){var x=14+i*46.5;B(x,y,43.5,22,[246,243,239]);T(q[0],x+4,y+7,8,0,MU);T(q[1],x+4,y+16,13,1)});y+=32;
+if(ok.length>1){T("Mileage per tank (km/L)",14,y,11,1);y+=4;var mx=Math.max.apply(null,ok.map(function(x){return x.avg}))*1.1,n=Math.min(ok.length,12),dd=ok.slice(-n),bw2=182/n;
+dd.forEach(function(x,i){var h=x.avg/mx*34,col=x.avg>=42?[31,157,85]:x.avg>=33?[229,138,0]:[224,40,58];B(14+i*bw2+bw2*0.15,y+38-h,bw2*0.7,h,col,1.5);T(Math.round(x.avg),14+i*bw2+bw2*0.5-2,y+36-h,7,1)});y+=46}}
+T(U?"Last 6 tanks":"Tanks in this period",14,y,11,1);y+=5;
+B(14,y,182,7,C,2);[["Date",17],["Odometer",40],["Dist",80],["Litres",100],["Rs",120],["Rate",140],["km/L",170]].forEach(function(q){T(q[0],q[1],y+5,8,1,[255,255,255])});y+=9;
+tk.forEach(function(x,i){if(y>268){d.addPage();y=20}if(i%2==0)B(14,y-5,182,7,[248,246,243],0);
+var r=[[x.d||"-",17],[f1(x.from)+" - "+f1(x.to),40],[f1(x.dist),80],[x.L.toFixed(2),100],[Math.round(x.rs),120],[x.rt,140],[(x.ok?"":"~")+f1(x.avg),170]];
+r.forEach(function(q,j){T(q[0],q[1],y,8,j==6,j==6?(x.avg<S.set.low?[200,30,45]:DK):DK)});y+=7});
+y+=4;if(y>235){d.addPage();y=20}
+if(U){T("Please fill in before sending (write or note on your phone)",14,y,11,1);y+=6;
+["Choke position (fully closed?)","Spark plug colour (black / brown / white)","Air filter condition (clean / dirty / oily)","Chain slack (mm) and lubrication","Tyre pressure front / rear (PSI)","Any smoke, knocking, fuel smell or leak?","Riding: city / highway / heavy load / idling"].forEach(function(q){T(q+":",14,y,9,0);d.setDrawColor(200,200,205);d.line(95,y+0.5,196,y+0.5);y+=7.5});y+=2}
+var s=S.service.slice().sort(function(a,b){return b.m-a.m}).slice(0,4);
+if(s.length){T("Recent service",14,y,11,1);y+=5;s.forEach(function(x){T(f1(x.m)+" km   "+x.n,14,y,9,0);y+=5.5});y+=3}
+if(y>240){d.addPage();y=20}
+var P=U?"Attached is my urgent Petrol Pulse report for my "+BS+". My mileage dropped below "+S.set.low+" km/L. Please diagnose the likely causes from the data and my notes, then give me a step by step checklist for my mechanic.":"Attached is my Petrol Pulse monthly report for my "+BS+". Please analyse my mileage, fuel spend and trends, tell me what is going well, and give me practical tips to improve next month.";
+B(14,y,182,40,U?[253,236,238]:[246,242,231]);T("How to send this to Claude",19,y+8,11,1,C);
+T("1. Open your Claude chat   2. Attach this PDF   3. Paste the message below",19,y+14,8.5,0,DK);
+d.setFont("helvetica","italic");d.setFontSize(8.5);d.setTextColor(60,64,75);d.text(d.splitTextToSize(P,172),19,y+21);
+T("Generated by Petrol Pulse",14,290,8,0,MU);
+return d}
+function tab(n){$("pg1").style.display=n===1?"":"none";$("pg2").style.display=n===2?"":"none";$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":"";window.scrollTo(0,0)}
+function fillSet(){var o="";B.list.forEach(function(b){o+="<option value="+b.id+(b.id===B.act?" selected":"")+">"+esc(b.name)+"</option>"});
+$("bsel").innerHTML=o;var cb=B.list.filter(function(x){return x.id===B.act})[0]||{name:""};
+$("pn").value=cb.name;$("pd").value=S.set.details;$("so").value=S.set.oilInt;$("sw").value=S.set.oilWarn;$("sl").value=S.set.low;$("se").value=S.set.est;
+$("delb").style.display=B.list.length>1?"flex":"none"}
+function saveSet(){var n=$("pn").value.trim(),oi=parseFloat($("so").value),ow=parseFloat($("sw").value),lo=parseFloat($("sl").value),es=parseFloat($("se").value);
+if(!n||!(oi>0)||!(lo>0)||!(es>0)){toast("Please fill every setting with a valid value.");return}
+if(!(ow>0)||ow>oi)ow=Math.round(oi*0.9);
+B.list.forEach(function(b){if(b.id===B.act)b.name=n});
+S.set.details=$("pd").value.trim();S.set.oilInt=oi;S.set.oilWarn=ow;S.set.low=lo;S.set.est=es;
+saveB();save();fillSet();render();toast("Settings saved.")}
+function swap(){EDIT=null;HP=1;lastLeft=null;$("cancel").style.display="none";$("add").innerHTML=ic("plus")+"Save refuel";fillSet();render()}
+function switchBike(id){B.act=id;saveB();loadBike();swap();toast("Switched bike.")}
+function addBike(){var n=$("nb").value.trim();if(!n){toast("Enter a name for the new bike.");return}
+var id="b"+Date.now();B.list.push({id:id,name:n});B.act=id;saveB();loadBike();save();$("nb").value="";swap();toast("Bike added. Set it up, then log a refuel.")}
+function arm(btn,fn){if(btn.dataset.arm){btn.dataset.arm="";clearTimeout(btn.t);btn.innerHTML=btn.dataset.lab;fn();return}
+btn.dataset.lab=btn.innerHTML;btn.dataset.arm="1";btn.innerHTML="Tap again to confirm";btn.t=setTimeout(function(){btn.dataset.arm="";btn.innerHTML=btn.dataset.lab},4000)}
+function resetBike(){S.fills=[];S.service=[];S.cur="";$("cur").value="";save();swap();toast("Data for this bike was cleared.")}
+function deleteBike(){if(B.list.length<2)return;try{localStorage.removeItem(bkey(B.act))}catch(e){}
+B.list=B.list.filter(function(x){return x.id!==B.act});B.act=B.list[0].id;saveB();loadBike();$("cur").value=S.cur;swap();toast("Bike deleted.")}
+function factoryReset(){try{Object.keys(localStorage).forEach(function(k){if(k==="cd70fuel1"||k.indexOf("pp_")===0)localStorage.removeItem(k)})}catch(e){}
+B={list:[],act:""};load();$("cur").value="";swap();tab(1);toast("Everything was reset. Ready for a new bike.")}
+function showBackup(){var d={};B.list.forEach(function(b){try{d[b.id]=b.id===B.act?S:JSON.parse(localStorage.getItem(bkey(b.id))||"{}")}catch(e){}});
+$("bk").value=JSON.stringify({v:1,B:B,data:d});$("bk").focus();$("bk").select();toast("Copy all of this text and keep it safe.")}
+function restoreBackup(){var o;try{o=JSON.parse($("bk").value)}catch(e){toast("That text is not a valid backup.");return}
+if(!o||!o.B||!o.B.list||!o.B.list.length||!o.data){toast("That text is not a valid backup.");return}
+B=o.B;if(!B.list.some(function(b){return b.id===B.act}))B.act=B.list[0].id;
+B.list.forEach(function(b){try{localStorage.setItem(bkey(b.id),JSON.stringify(o.data[b.id]||{}))}catch(e){}});
+saveB();loadBike();$("cur").value=S.cur;$("bk").value="";swap();toast("Backup restored.")}
+function pre(){var f=S.fills.slice().sort(function(a,b){return b.m-a.m}),l=f.length?f[0].m:0,c=parseFloat(S.cur);if(!isNaN(c)&&c>l)l=c;return l>=1000?String(Math.floor(l/1000)):""}
+["m","em","cur","sm"].forEach(function(id){var e=$(id);
+e.addEventListener("focus",function(){if(e.value===""&&pre()){e.value=pre();setTimeout(function(){try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}},0)}});
+e.addEventListener("blur",function(){if(e.value===pre())e.value=""})});
+$("rs").oninput=live;$("rt").oninput=live;
+$("add").onclick=function(){
+var m=parseFloat($("m").value),rs=parseFloat($("rs").value),rt=parseFloat($("rt").value);
+if(isNaN(m)||isNaN(rs)||isNaN(rt)||rt<=0)return;
+var e=parseFloat($("em").value);if(EDIT!==null){S.fills=S.fills.filter(function(x){return x.m!==EDIT})}EDIT=null;$("add").innerHTML=ic("plus")+"Save refuel";$("cancel").style.display="none";S.fills.push({m:m,e:(isNaN(e)||e>m||e<=0)?null:e,rs:rs,rt:rt,d:$("dt").value,p:$("pt").checked});
+S.cur="";$("cur").value="";$("m").value=$("rs").value=$("rt").value=$("em").value="";$("dt").valueAsDate=new Date();$("pt").checked=false;live();
+HP=1;save();render();window.scrollTo(0,0);
+};
+$("sadd").onclick=function(){
+var m=parseFloat($("sm").value),n=$("sn").value.trim();
+if(isNaN(m)||!n)return;
+S.service.push({m:m,n:n,d:$("dt").value});$("sm").value=$("sn").value="";save();render();
+};
+$("cur").oninput=function(){S.cur=this.value;save();render()};
+$("cancel").onclick=function(){EDIT=null;$("m").value=$("rs").value=$("rt").value=$("em").value="";$("pt").checked=false;$("dt").valueAsDate=new Date();$("add").innerHTML=ic("plus")+"Save refuel";this.style.display="none";live()};
+load();
+[["i1","fuel"],["i2","pin"],["i3","file"],["i4","trend"],["i5","award"],["i6","cal"],["i7","money"],["i8","list"],["i9","edit"],["i10","tool"]].forEach(function(q){$(q[0]).innerHTML=ic(q[1])});
+$("add").innerHTML=ic("plus")+"Save refuel";$("sadd").innerHTML=ic("plus")+"Save service";
+[["i11","bike"],["i12","gauge"],["i13","trash"]].forEach(function(q){$(q[0]).innerHTML=ic(q[1])});
+$("bm").innerHTML=ic("down")+"Monthly report (PDF)";$("bu").innerHTML=ic("warn")+"Urgent low mileage PDF";
+$("cur").value=S.cur||"";$("dt").valueAsDate=new Date();
+fillSet();render();
+function webDL(){DL={save:function(o){var a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();return Promise.resolve()}};render()}
+if(window.claude&&claude.use){claude.use("downloads").then(function(d){DL=d;render()}).catch(webDL)}else{webDL()}
+</script>
+</body>
+</html>
